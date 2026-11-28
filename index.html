@@ -2,172 +2,47 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>fx-991ES PLUS (2nd edition) - rantimadhu</title>
-  <style> html,
-html,
-body {
-  margin: 0 !important;
-  padding: 0 !important;
-  width: 100vw !important;
-  height: 100dvh !important;
-  min-height: 100vh !important;
-  max-width: 100vw !important;
-  overflow: hidden !important;
-  display: block !important;
-}
-
-/* ক্যালকুলেটর কার্ড বা র‍্যাপারের প্রস্থ/উচ্চতার সীমা তুলে বড় করা */
-body > div,
-body > main,
-.calculator,
-#calculator,
-.calc-container,
-.calc-wrapper,
-.calc-body,
-.calc-case,
-.frame {
-  width: 100vw !important;
-  max-width: 100vw !important;
-  min-width: 100vw !important;
-  height: 100dvh !important;
-  min-height: 100dvh !important;
-  max-height: 100dvh !important;
-  margin: 0 !important;
-  padding: 4px !important;
-  padding-top: calc(4px + env(safe-area-inset-top)) !important;
-  padding-bottom: calc(4px + env(safe-area-inset-bottom)) !important;
-  border-radius: 0 !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  transform: none !important;
-}
-
-/* ডিসপ্লে স্ক্রিন আরও বড় করা */
-.display,
-#display,
-.screen,
-.lcd,
-.calc-display {
-  width: 100% !important;
-  min-height: 18dvh !important;
-  max-height: 26dvh !important;
-  flex-shrink: 0 !important;
-  box-sizing: border-box !important;
-}
-
-/* কিপ্যাড বা বাটন গ্রিড বাকি পুরো জায়গা নেওয়া */
-.buttons,
-.keypad,
-.calc-grid,
-.button-grid,
-.keys {
-  flex: 1 1 auto !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 0 !important;
-  gap: 4px !important;
-  box-sizing: border-box !important;
-}
-
-body > div,
-body > main,
-.calculator,
-#calculator,
-.calc-container,
-.calc-wrapper,
-.calc-body {
-  width: 100vw !important;
-  max-width: 100vw !important;
-  height: 100dvh !important;
-  min-height: 100dvh !important;
-  max-height: 100dvh !important;
-  margin: 0 !important;
-  border-radius: 0 !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: inherit;
-}
-
-.calculator,
-#calculator,
-.calc-container,
-.calc-wrapper,
-.app,
-main {
-  width: 100vw;
-  max-width: 100vw;
-  height: 100dvh;
-  min-height: 100dvh;
-  max-height: 100dvh;
-  margin: 0;
-  border-radius: 0;
-  padding-top: calc(8px + env(safe-area-inset-top));
-  padding-bottom: calc(8px + env(safe-area-inset-bottom));
-  padding-left: calc(8px + env(safe-area-inset-left));
-  padding-right: calc(8px + env(safe-area-inset-right));
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.buttons,
-.keypad,
-.calc-grid,
-.button-grid {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  display: grid;
-  gap: 6px;
-}
-
-.buttons button,
-.keypad button,
-.calc-grid button,
-.button-grid button {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  font-size: clamp(0.85rem, 3.6vw, 1.25rem);
-}<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    * {
+  <style>
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
+    html,
     body {
       margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #e9ecef;
+      max-width: 100vw;
+      overflow: hidden;
+      background: #141619;
       font-family: "Segoe UI", Roboto, Arial, sans-serif;
-      padding: 12px;
     }
 
     .calculator {
       position: relative;
-      width: 364px;
+      width: 100vw;
+      max-width: 100vw;
+      height: 100dvh;
+      min-height: 100dvh;
+      max-height: 100dvh;
       background: linear-gradient(165deg, #2b2d30 0%, #17181a 62%, #0f1012 100%);
-      border-radius: 24px 24px 38px 38px;
-      padding: 15px 14px 26px;
+      border-radius: 0;
+      padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
       box-shadow:
-        0 22px 44px rgba(0, 0, 0, 0.48),
         inset 0 1px 1px rgba(255, 255, 255, 0.18),
         inset 0 -3px 6px rgba(0, 0, 0, 0.75);
-      border: 2px solid #3a3d42;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       transition: opacity 0.25s ease;
     }
 
@@ -180,32 +55,33 @@ main {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 8px;
-      padding: 0 3px;
+      margin-bottom: 4px;
+      padding: 0 2px;
+      flex-shrink: 0;
     }
 
     .brand { color: #f1f3f5; }
-    .brand .casio { font-weight: 800; font-size: 14.5px; letter-spacing: 1.5px; }
-    .brand .model { font-size: 10.5px; color: #d0d5dd; font-weight: 700; }
-    .brand .sub { font-size: 7.5px; color: #98a2b3; letter-spacing: 0.5px; }
+    .brand .casio { font-weight: 800; font-size: clamp(13px, 3.8vw, 17px); letter-spacing: 1.5px; }
+    .brand .model { font-size: clamp(9.5px, 2.7vw, 12px); color: #d0d5dd; font-weight: 700; }
+    .brand .sub { font-size: clamp(7px, 2vw, 9px); color: #98a2b3; letter-spacing: 0.5px; }
 
     .right-top {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 3px;
+      gap: 2px;
     }
 
     .solar-panel {
-      width: 96px;
-      height: 22px;
+      width: clamp(82px, 24vw, 114px);
+      height: clamp(18px, 3.2dvh, 26px);
       background: linear-gradient(135deg, #2b1d16 0%, #4a2e1b 45%, #241711 100%);
       border-radius: 3px;
       border: 1.5px solid #52565e;
       box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
     }
 
-    .edition { font-size: 8px; color: #cfd4dc; font-weight: 600; }
+    .edition { font-size: clamp(7.5px, 2.1vw, 9.5px); color: #cfd4dc; font-weight: 600; }
 
     .screen-frame {
       background: #1c1e21;
@@ -213,14 +89,17 @@ main {
       border-radius: 10px;
       border: 1.5px solid #444850;
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
-      margin-bottom: 9px;
+      margin-bottom: 6px;
+      flex: 0 0 clamp(110px, 19dvh, 175px);
+      display: flex;
     }
 
     .screen {
+      width: 100%;
+      height: 100%;
       background: #c8d2c2;
-      border-radius: 5px;
-      padding: 6px 8px;
-      min-height: 92px;
+      border-radius: 6px;
+      padding: 7px 9px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -232,18 +111,18 @@ main {
     .status-bar {
       display: flex;
       justify-content: space-between;
-      font-size: 9px;
+      font-size: clamp(9px, 2.5vw, 11.5px);
       font-weight: 800;
       border-bottom: 1px solid rgba(17, 24, 17, 0.16);
-      padding-bottom: 2px;
+      padding-bottom: 3px;
     }
 
     .expr {
-      font-size: 13.5px;
+      font-size: clamp(14px, 4vw, 19px);
       font-weight: 700;
       word-break: break-all;
-      min-height: 26px;
-      margin-top: 3px;
+      min-height: 28px;
+      margin-top: 2px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -251,10 +130,10 @@ main {
     }
 
     .result {
-      font-size: 14.5px;
+      font-size: clamp(16px, 4.8vw, 23px);
       font-weight: 800;
       text-align: right;
-      min-height: 26px;
+      min-height: 30px;
       display: flex;
       justify-content: flex-end;
       align-items: center;
@@ -274,7 +153,7 @@ main {
       flex-direction: column;
       align-items: center;
       vertical-align: middle;
-      font-size: 0.8em;
+      font-size: 0.82em;
       line-height: 1.05;
       margin: 0 1px;
     }
@@ -305,21 +184,40 @@ main {
       border-style: solid;
     }
 
+    .keypad-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2px;
+    }
+
+    .key-group {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
     .top-mod-row {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       text-align: center;
-      font-size: 7px;
+      font-size: clamp(7px, 2vw, 9px);
       font-weight: 700;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
       line-height: 1.1;
+      flex-shrink: 0;
     }
 
     .grid-6 {
+      flex: 1 1 0;
+      min-height: 0;
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 5px;
-      margin-bottom: 7px;
+      margin-bottom: 3px;
     }
 
     .lbl-s { color: #e5a93c; }
@@ -327,9 +225,11 @@ main {
 
     button.key {
       border: none;
-      border-radius: 6px 6px 9px 9px;
-      height: 30px;
-      font-size: 10px;
+      border-radius: 7px 7px 10px 10px;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      font-size: clamp(10.5px, 3vw, 13.5px);
       font-weight: 700;
       color: #f8f9fa;
       background: linear-gradient(180deg, #52565e 0%, #34373d 100%);
@@ -340,6 +240,9 @@ main {
       cursor: pointer;
       transition: transform 0.05s ease, box-shadow 0.05s ease;
       padding: 0 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     button.key:active {
@@ -348,9 +251,8 @@ main {
     }
 
     button.key.sci-key {
-      height: 27px;
-      font-size: 9px;
-      border-radius: 5px 5px 8px 8px;
+      font-size: clamp(9.5px, 2.7vw, 12px);
+      border-radius: 6px 6px 9px 9px;
       background: linear-gradient(180deg, #43474e 0%, #2a2c31 100%);
     }
 
@@ -368,33 +270,30 @@ main {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       text-align: center;
-      font-size: 7px;
+      font-size: clamp(7px, 2vw, 9px);
       font-weight: 700;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
+      flex-shrink: 0;
     }
 
     button.key.num-key {
-      height: 34px;
-      font-size: 14px;
+      font-size: clamp(15px, 4.5vw, 20px);
       background: linear-gradient(180deg, #747982 0%, #52565e 100%);
     }
 
     button.key.del-key {
-      height: 34px;
-      font-size: 11px;
+      font-size: clamp(11px, 3.2vw, 14px);
       background: linear-gradient(180deg, #558b2f 0%, #3b6320 100%);
     }
 
     button.key.ac-key {
-      height: 34px;
-      font-size: 11px;
+      font-size: clamp(11px, 3.2vw, 14px);
       background: linear-gradient(180deg, #7cb342 0%, #558b2f 100%);
       color: #111;
     }
 
     button.key.op-key {
-      height: 34px;
-      font-size: 13px;
+      font-size: clamp(14px, 4vw, 18px);
       background: linear-gradient(180deg, #4d5159 0%, #2f3237 100%);
     }
 
@@ -451,8 +350,8 @@ main {
 
     .corner-tag {
       position: absolute;
-      bottom: 8px;
-      right: 14px;
+      bottom: calc(3px + env(safe-area-inset-bottom));
+      right: 12px;
       font-size: 7px;
       letter-spacing: 0.4px;
       color: rgba(255, 255, 255, 0.36);
@@ -487,140 +386,158 @@ main {
       </div>
     </div>
 
-    <!-- Row 1 -->
-    <div class="top-mod-row">
-      <span></span>
-      <span></span>
-      <span class="lbl-s">SETUP</span>
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
-    <div class="grid-6">
-      <button class="key sci-key shift-btn" onclick="toggleShift()">SHIFT</button>
-      <button class="key sci-key alpha-btn" onclick="toggleAlpha()">ALPHA</button>
-      <button class="key sci-key" onclick="handleModeBtn()">MODE</button>
-      <button class="key sci-key" onclick="handleSpecial('x!')">x!</button>
-      <button class="key sci-key" onclick="handleSpecial('logBase')">logₐb</button>
-      <button class="key sci-key" onclick="powerOn()">ON</button>
-    </div>
+    <div class="keypad-area">
+      <!-- Row 1 -->
+      <div class="key-group">
+        <div class="top-mod-row">
+          <span></span>
+          <span></span>
+          <span class="lbl-s">SETUP</span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="grid-6">
+          <button class="key sci-key shift-btn" onclick="toggleShift()">SHIFT</button>
+          <button class="key sci-key alpha-btn" onclick="toggleAlpha()">ALPHA</button>
+          <button class="key sci-key" onclick="handleModeBtn()">MODE</button>
+          <button class="key sci-key" onclick="handleSpecial('x!')">x!</button>
+          <button class="key sci-key" onclick="handleSpecial('logBase')">logₐb</button>
+          <button class="key sci-key" onclick="powerOn()">ON</button>
+        </div>
+      </div>
 
-    <!-- Row 2 -->
-    <div class="top-mod-row">
-      <span class="lbl-s">SOLVE <span class="lbl-a">=</span></span>
-      <span class="lbl-s">d/dx <span class="lbl-a">:</span></span>
-      <span class="lbl-s">a b/c</span>
-      <span class="lbl-s">∛</span>
-      <span class="lbl-s">x³</span>
-      <span class="lbl-s">10ˣ</span>
-    </div>
-    <div class="grid-6">
-      <button class="key sci-key" onclick="handleRow2(0)">CALC</button>
-      <button class="key sci-key" onclick="handleRow2(1)">∫dx</button>
-      <button class="key sci-key" onclick="handleFractionBtn()">■/□</button>
-      <button class="key sci-key" onclick="handleRow2(2)">√□</button>
-      <button class="key sci-key" onclick="handleRow2(3)">x²</button>
-      <button class="key sci-key" onclick="handleRow2(4)">xʸ</button>
-    </div>
+      <!-- Row 2 -->
+      <div class="key-group">
+        <div class="top-mod-row">
+          <span class="lbl-s">SOLVE <span class="lbl-a">=</span></span>
+          <span class="lbl-s">d/dx <span class="lbl-a">:</span></span>
+          <span class="lbl-s">a b/c</span>
+          <span class="lbl-s">∛</span>
+          <span class="lbl-s">x³</span>
+          <span class="lbl-s">10ˣ</span>
+        </div>
+        <div class="grid-6">
+          <button class="key sci-key" onclick="handleRow2(0)">CALC</button>
+          <button class="key sci-key" onclick="handleRow2(1)">∫dx</button>
+          <button class="key sci-key" onclick="handleFractionBtn()">■/□</button>
+          <button class="key sci-key" onclick="handleRow2(2)">√□</button>
+          <button class="key sci-key" onclick="handleRow2(3)">x²</button>
+          <button class="key sci-key" onclick="handleRow2(4)">xʸ</button>
+        </div>
+      </div>
 
-    <!-- Row 3 -->
-    <div class="top-mod-row">
-      <span class="lbl-s">eˣ</span>
-      <span class="lbl-s">←</span>
-      <span class="lbl-a">A</span>
-      <span class="lbl-s">° ' " <span class="lbl-a">B</span></span>
-      <span class="lbl-s">sin⁻¹ <span class="lbl-a">D</span></span>
-      <span class="lbl-s">cos⁻¹ <span class="lbl-a">E</span></span>
-    </div>
-    <div class="grid-6">
-      <button class="key sci-key" onclick="handleRow3(0)">log</button>
-      <button class="key sci-key" onclick="handleRow3(1)">ln</button>
-      <button class="key sci-key" onclick="handleRow3(2)">(−)</button>
-      <button class="key sci-key" onclick="handleRow3(3)">°'"</button>
-      <button class="key sci-key" onclick="handleRow3(4)">sin</button>
-      <button class="key sci-key" onclick="handleRow3(5)">cos</button>
-    </div>
+      <!-- Row 3 -->
+      <div class="key-group">
+        <div class="top-mod-row">
+          <span class="lbl-s">eˣ</span>
+          <span class="lbl-s">←</span>
+          <span class="lbl-a">A</span>
+          <span class="lbl-s">° ' " <span class="lbl-a">B</span></span>
+          <span class="lbl-s">sin⁻¹ <span class="lbl-a">D</span></span>
+          <span class="lbl-s">cos⁻¹ <span class="lbl-a">E</span></span>
+        </div>
+        <div class="grid-6">
+          <button class="key sci-key" onclick="handleRow3(0)">log</button>
+          <button class="key sci-key" onclick="handleRow3(1)">ln</button>
+          <button class="key sci-key" onclick="handleRow3(2)">(−)</button>
+          <button class="key sci-key" onclick="handleRow3(3)">°'"</button>
+          <button class="key sci-key" onclick="handleRow3(4)">sin</button>
+          <button class="key sci-key" onclick="handleRow3(5)">cos</button>
+        </div>
+      </div>
 
-    <!-- Row 4: SHIFT + ) = , (Comma) -->
-    <div class="top-mod-row">
-      <span class="lbl-s">tan⁻¹ <span class="lbl-a">F</span></span>
-      <span class="lbl-s">STO</span>
-      <span class="lbl-s">Abs <span class="lbl-a">C</span></span>
-      <span class="lbl-a">X</span>
-      <span class="lbl-s">, <span class="lbl-a">Y</span></span>
-      <span class="lbl-s">M− <span class="lbl-a">M</span></span>
-    </div>
-    <div class="grid-6">
-      <button class="key sci-key" onclick="handleRow4(0)">tan</button>
-      <button class="key sci-key" onclick="handleRow4(1)">RCL</button>
-      <button class="key sci-key" onclick="handleRow4(2)">ENG</button>
-      <button class="key sci-key" onclick="handleRow4(3)">(</button>
-      <button class="key sci-key" onclick="handleRow4(4)">)</button>
-      <button class="key sci-key" onclick="handleRow4(5)">S⇔D / M+</button>
-    </div>
+      <!-- Row 4: SHIFT + ) = , (Comma) -->
+      <div class="key-group">
+        <div class="top-mod-row">
+          <span class="lbl-s">tan⁻¹ <span class="lbl-a">F</span></span>
+          <span class="lbl-s">STO</span>
+          <span class="lbl-s">Abs <span class="lbl-a">C</span></span>
+          <span class="lbl-a">X</span>
+          <span class="lbl-s">, <span class="lbl-a">Y</span></span>
+          <span class="lbl-s">M− <span class="lbl-a">M</span></span>
+        </div>
+        <div class="grid-6">
+          <button class="key sci-key" onclick="handleRow4(0)">tan</button>
+          <button class="key sci-key" onclick="handleRow4(1)">RCL</button>
+          <button class="key sci-key" onclick="handleRow4(2)">ENG</button>
+          <button class="key sci-key" onclick="handleRow4(3)">(</button>
+          <button class="key sci-key" onclick="handleRow4(4)">)</button>
+          <button class="key sci-key" onclick="handleRow4(5)">S⇔D / M+</button>
+        </div>
+      </div>
 
-    <!-- Number Pad Row 1 -->
-    <div class="num-labels">
-      <span class="lbl-s">CONST</span>
-      <span class="lbl-s">CONV</span>
-      <span class="lbl-s">CLR</span>
-      <span class="lbl-s">INS</span>
-      <span class="lbl-s">OFF</span>
-    </div>
-    <div class="grid-6" style="grid-template-columns: repeat(5, 1fr);">
-      <button class="key num-key" onclick="handleNumPad(7, '7')">7</button>
-      <button class="key num-key" onclick="handleNumPad(8, '8')">8</button>
-      <button class="key num-key" onclick="handleNumPad(9, '9')">9</button>
-      <button class="key del-key" onclick="handleDel()">DEL</button>
-      <button class="key ac-key" onclick="handleAc()">AC</button>
-    </div>
+      <!-- Number Pad Row 1 -->
+      <div class="key-group">
+        <div class="num-labels">
+          <span class="lbl-s">CONST</span>
+          <span class="lbl-s">CONV</span>
+          <span class="lbl-s">CLR</span>
+          <span class="lbl-s">INS</span>
+          <span class="lbl-s">OFF</span>
+        </div>
+        <div class="grid-6" style="grid-template-columns: repeat(5, 1fr);">
+          <button class="key num-key" onclick="handleNumPad(7, '7')">7</button>
+          <button class="key num-key" onclick="handleNumPad(8, '8')">8</button>
+          <button class="key num-key" onclick="handleNumPad(9, '9')">9</button>
+          <button class="key del-key" onclick="handleDel()">DEL</button>
+          <button class="key ac-key" onclick="handleAc()">AC</button>
+        </div>
+      </div>
 
-    <!-- Number Pad Row 2 -->
-    <div class="num-labels">
-      <span class="lbl-s">QUAD</span>
-      <span class="lbl-s">SIMUL</span>
-      <span></span>
-      <span class="lbl-s">nPr</span>
-      <span class="lbl-s">nCr</span>
-    </div>
-    <div class="grid-6" style="grid-template-columns: repeat(5, 1fr);">
-      <button class="key num-key" onclick="handleNumPad(4, '4')">4</button>
-      <button class="key num-key" onclick="handleNumPad(5, '5')">5</button>
-      <button class="key num-key" onclick="handleNumPad(6, '6')">6</button>
-      <button class="key op-key" onclick="handleMulDiv('mul')">×</button>
-      <button class="key op-key" onclick="handleMulDiv('div')">÷</button>
-    </div>
+      <!-- Number Pad Row 2 -->
+      <div class="key-group">
+        <div class="num-labels">
+          <span class="lbl-s">QUAD</span>
+          <span class="lbl-s">SIMUL</span>
+          <span></span>
+          <span class="lbl-s">nPr</span>
+          <span class="lbl-s">nCr</span>
+        </div>
+        <div class="grid-6" style="grid-template-columns: repeat(5, 1fr);">
+          <button class="key num-key" onclick="handleNumPad(4, '4')">4</button>
+          <button class="key num-key" onclick="handleNumPad(5, '5')">5</button>
+          <button class="key num-key" onclick="handleNumPad(6, '6')">6</button>
+          <button class="key op-key" onclick="handleMulDiv('mul')">×</button>
+          <button class="key op-key" onclick="handleMulDiv('div')">÷</button>
+        </div>
+      </div>
 
-    <!-- Number Pad Row 3 -->
-    <div class="num-labels">
-      <span class="lbl-s">STAT</span>
-      <span class="lbl-s">CMPLX</span>
-      <span class="lbl-s">BASE</span>
-      <span class="lbl-s">Pol</span>
-      <span class="lbl-s">Rec</span>
-    </div>
-    <div class="grid-6" style="grid-template-columns: repeat(5, 1fr);">
-      <button class="key num-key" onclick="handleNumPad(1, '1')">1</button>
-      <button class="key num-key" onclick="handleNumPad(2, '2')">2</button>
-      <button class="key num-key" onclick="handleNumPad(3, '3')">3</button>
-      <button class="key op-key" onclick="handlePlusMinus('plus')">+</button>
-      <button class="key op-key" onclick="handlePlusMinus('minus')">−</button>
-    </div>
+      <!-- Number Pad Row 3 -->
+      <div class="key-group">
+        <div class="num-labels">
+          <span class="lbl-s">STAT</span>
+          <span class="lbl-s">CMPLX</span>
+          <span class="lbl-s">BASE</span>
+          <span class="lbl-s">Pol</span>
+          <span class="lbl-s">Rec</span>
+        </div>
+        <div class="grid-6" style="grid-template-columns: repeat(5, 1fr);">
+          <button class="key num-key" onclick="handleNumPad(1, '1')">1</button>
+          <button class="key num-key" onclick="handleNumPad(2, '2')">2</button>
+          <button class="key num-key" onclick="handleNumPad(3, '3')">3</button>
+          <button class="key op-key" onclick="handlePlusMinus('plus')">+</button>
+          <button class="key op-key" onclick="handlePlusMinus('minus')">−</button>
+        </div>
+      </div>
 
-    <!-- Number Pad Row 4 -->
-    <div class="num-labels">
-      <span class="lbl-s">Rnd</span>
-      <span class="lbl-s">Ran#</span>
-      <span class="lbl-s">π</span>
-      <span class="lbl-s">DRG</span>
-      <span></span>
-    </div>
-    <div class="grid-6" style="grid-template-columns: repeat(5, 1fr); margin-bottom: 4px;">
-      <button class="key num-key" onclick="handleZero()">0</button>
-      <button class="key num-key" onclick="handleDot()">.</button>
-      <button class="key op-key" onclick="handleExp()">×10ˣ</button>
-      <button class="key op-key" onclick="handleAns()">Ans</button>
-      <button class="key op-key" onclick="calculate()">=</button>
+      <!-- Number Pad Row 4 -->
+      <div class="key-group">
+        <div class="num-labels">
+          <span class="lbl-s">Rnd</span>
+          <span class="lbl-s">Ran#</span>
+          <span class="lbl-s">π</span>
+          <span class="lbl-s">DRG</span>
+          <span></span>
+        </div>
+        <div class="grid-6" style="grid-template-columns: repeat(5, 1fr); margin-bottom: 2px;">
+          <button class="key num-key" onclick="handleZero()">0</button>
+          <button class="key num-key" onclick="handleDot()">.</button>
+          <button class="key op-key" onclick="handleExp()">×10ˣ</button>
+          <button class="key op-key" onclick="handleAns()">Ans</button>
+          <button class="key op-key" onclick="calculate()">=</button>
+        </div>
+      </div>
     </div>
 
     <div class="corner-tag">rantimadhu</div>
@@ -808,7 +725,6 @@ main {
         return;
       }
 
-      // In BASE[HEX] mode, ALPHA + A..F types hex digits A..F
       if (expr.startsWith("BASE[HEX]:") && /^[A-F]$/.test(varName)) {
         appendToken(varName);
         return;
@@ -1134,7 +1050,6 @@ main {
       const shiftActive = isShift;
       const alphaActive = isAlpha;
 
-      // Comma key: SHIFT + )
       if (idx === 4 && shiftActive) {
         appendToken(",");
         return;
@@ -1274,7 +1189,6 @@ main {
           updateDisplay();
           resultEl.textContent = "Enter a1,b1,c1,a2,b2,c2 (SHIFT+) = ,)";
         } else if (digit === 3) {
-          // BASE: cycle input base (DEC -> HEX -> BIN -> OCT) or cycle output display if already calculated
           const match = expr.match(/^BASE\[(DEC|HEX|BIN|OCT)\]:(.*)$/);
           if (match) {
             const currentValPart = match[2].trim();
@@ -1475,7 +1389,6 @@ main {
       updateDisplay();
       if (!expr) return;
       try {
-        // 1) BASE conversion from ANY base (DEC / HEX / BIN / OCT) to ALL bases
         const baseMatch = expr.match(/^BASE\[(DEC|HEX|BIN|OCT)\]:(.*)$/);
         if (baseMatch) {
           const srcBase = baseMatch[1];
@@ -1490,7 +1403,6 @@ main {
           return;
         }
 
-        // 2) Quadratic Equation: ax^2 + bx + c = 0
         if (expr.startsWith("QUAD(")) {
           const nums = parseNumsList(expr.slice(5));
           if (nums.length < 3) {
@@ -1524,7 +1436,6 @@ main {
           return;
         }
 
-        // 3) Simultaneous Linear Equations: a1x + b1y + c1 = 0; a2x + b2y + c2 = 0
         if (expr.startsWith("SIMUL(")) {
           const nums = parseNumsList(expr.slice(6));
           if (nums.length < 6) {
@@ -1548,14 +1459,12 @@ main {
           return;
         }
 
-        // 4) logBase(a,b)
         if (expr.startsWith("logBase(")) {
           const [base, val] = parseNumsList(expr.slice(8));
           setResultValue(Math.log(val) / Math.log(base));
           return;
         }
 
-        // 5) d/dx & INT
         if (expr.startsWith("d/dx(")) {
           const parts = expr.slice(5).replace(/\)$/, "").split(",");
           const fnStr = parts[0];
@@ -1579,7 +1488,6 @@ main {
           return;
         }
 
-        // 6) STAT Mean
         if (expr.startsWith("STAT(")) {
           const nums = parseNumsList(expr.slice(5));
           if (!nums.length) { resultEl.textContent = "Math ERROR"; return; }
@@ -1587,14 +1495,12 @@ main {
           return;
         }
 
-        // 7) CMPLX Magnitude
         if (expr.startsWith("CMPLX(")) {
           const [a, b] = parseNumsList(expr.slice(6));
           setResultValue(Math.hypot(a, b));
           return;
         }
 
-        // 8) Pol & Rec
         if (expr.startsWith("Pol(")) {
           const [x, y] = parseNumsList(expr.slice(4));
           const r = Math.hypot(x, y);
