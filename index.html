@@ -5,26 +5,73 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>fx-991ES PLUS (2nd edition) - rantimadhu</title>
   <style> html,
-body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100dvh;
-  min-height: 100vh;
-  overflow: hidden;
-  box-sizing: border-box;
-}html,
+html,
 body {
   margin: 0 !important;
   padding: 0 !important;
-  width: 100% !important;
+  width: 100vw !important;
   height: 100dvh !important;
   min-height: 100vh !important;
+  max-width: 100vw !important;
   overflow: hidden !important;
   display: block !important;
 }
 
-/* ক্যালকুলেটর কার্ডটি পুরো স্ক্রিন ও উচ্চতা জুড়ে ছড়িয়ে দেওয়া */
+/* ক্যালকুলেটর কার্ড বা র‍্যাপারের প্রস্থ/উচ্চতার সীমা তুলে বড় করা */
+body > div,
+body > main,
+.calculator,
+#calculator,
+.calc-container,
+.calc-wrapper,
+.calc-body,
+.calc-case,
+.frame {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  min-width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  padding-top: calc(4px + env(safe-area-inset-top)) !important;
+  padding-bottom: calc(4px + env(safe-area-inset-bottom)) !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  transform: none !important;
+}
+
+/* ডিসপ্লে স্ক্রিন আরও বড় করা */
+.display,
+#display,
+.screen,
+.lcd,
+.calc-display {
+  width: 100% !important;
+  min-height: 18dvh !important;
+  max-height: 26dvh !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* কিপ্যাড বা বাটন গ্রিড বাকি পুরো জায়গা নেওয়া */
+.buttons,
+.keypad,
+.calc-grid,
+.button-grid,
+.keys {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  gap: 4px !important;
+  box-sizing: border-box !important;
+}
+
 body > div,
 body > main,
 .calculator,
