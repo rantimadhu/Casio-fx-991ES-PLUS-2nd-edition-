@@ -71,7 +71,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 3px;
+      gap: 2px;
     }
 
     .solar-panel {
@@ -87,6 +87,15 @@
       font-size: clamp(8px, 2.2vw, 10px);
       color: #cfd4dc;
       font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .author-sub {
+      font-size: clamp(7.5px, 2vw, 9px);
+      color: rgba(255, 255, 255, 0.55);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      line-height: 1.1;
     }
 
     .screen-frame {
@@ -316,8 +325,8 @@
       border-radius: 12px;
       padding: 14px;
       width: 100%;
-      max-width: 340px;
-      max-height: 75vh;
+      max-width: 360px;
+      max-height: 78vh;
       overflow-y: auto;
       font-size: 12px;
     }
@@ -333,12 +342,46 @@
       background: #2b2f36;
       border-radius: 6px;
       cursor: pointer;
+      gap: 8px;
     }
 
     .modal-item:hover { background: #383d47; }
 
+    .modal-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11.5px;
+    }
+
+    .modal-table th,
+    .modal-table td {
+      border: 1px solid #444850;
+      padding: 5px 7px;
+      text-align: left;
+    }
+
+    .modal-table th {
+      background: #2b2f36;
+      color: #e5a93c;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      border: 1px solid #52565e;
+      background: #141619;
+      color: #f8f9fa;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      user-select: text;
+    }
+
     .close-btn {
-      margin-top: 8px;
+      margin-top: 6px;
       width: 100%;
       padding: 7px;
       border: none;
@@ -347,17 +390,6 @@
       color: #fff;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .corner-tag {
-      position: absolute;
-      bottom: calc(3px + env(safe-area-inset-bottom));
-      right: 12px;
-      font-size: 7.5px;
-      letter-spacing: 0.4px;
-      color: rgba(255, 255, 255, 0.36);
-      font-family: Arial, sans-serif;
-      pointer-events: none;
     }
   </style>
 </head>
@@ -370,6 +402,7 @@
       <div class="right-top">
         <div class="solar-panel" title="Solar Panel"></div>
         <div class="edition">2nd edition</div>
+        <div class="author-sub">rantimadhu</div>
       </div>
     </div>
 
@@ -538,8 +571,6 @@
         </div>
       </div>
     </div>
-
-    <div class="corner-tag">rantimadhu</div>
   </div>
 
   <!-- Interactive Picker Modal -->
@@ -569,6 +600,20 @@
     let lastBaseDecimalValue = null;
     let baseViewCycle = 0;
     let activeFrac = null;
+
+    // Matrix, Vector, STAT & TABLE states
+    let matrices = {
+      MatA: [[1, 2], [3, 4]],
+      MatB: [[2, 0], [1, 2]]
+    };
+    let vectors = {
+      VctA: [1, 2, 3],
+      VctB: [4, 5, 6]
+    };
+    let statData = {
+      x: [10, 20, 30, 40, 50],
+      y: [12, 18, 29, 38, 52]
+    };
 
     const calcBody = document.getElementById("calcBody");
     const exprEl = document.getElementById("expression");
@@ -849,6 +894,304 @@
       modalBackdrop.style.display = "none";
     }
 
+    // --- MATRIX & VECTOR HELPERS ---
+    function parseMatrixText(text) {
+      const rows = text.trim().split(";").map(r => r.trim()).filter(Boolean);
+      const mat = rows.map(r => r.split(",").map(v => {
+        const n = Number(v.trim());
+        if (Number.isNaN(n)) throw new Error("Math ERROR");
+        return n;
+      }));
+      if (!mat.length || !mat[0].length) throw new Error("Math ERROR");
+      const cols = mat[0].length;
+      if (mat.some(r => r.length !== cols)) throw new Error("Math ERROR");
+      return mat;
+    }
+
+    function formatMatrix(mat) {
+      return "[" + mat.map(r => "[" + r.map(v => Number(v.toPrecision(6))).join(",") + "]").join(",") + "]";
+    }
+
+    function matAdd(a, b, sign = 1) {
+      if (a.length !== b.length || a[0].length !== b[0].length) throw new Error("Dimension ERROR");
+      return a.map((row, i) => row.map((val, j) => val + sign * b[i][j]));
+    }
+
+    function matMul(a, b) {
+      if (a[0].length !== b.length) throw new Error("Dimension ERROR");
+      const r = a.length, c = b[0].length, kLen = b.length;
+      const out = Array.from({ length: r }, () => Array(c).fill(0));
+      for (let i = 0; i < r; i++) {
+        for (let j = 0; j < c; j++) {
+          let sum = 0;
+          for (let k = 0; k < kLen; k++) sum += a[i][k] * b[k][j];
+          out[i][j] = sum;
+        }
+      }
+      return out;
+    }
+
+    function matDet(m) {
+      const n = m.length;
+      if (n !== m[0].length) throw new Error("Dimension ERROR");
+      if (n === 1) return m[0][0];
+      if (n === 2) return m[0][0] * m[1][1] - m[0][1] * m[1][0];
+      let det = 0;
+      for (let c = 0; c < n; c++) {
+        const sub = m.slice(1).map(row => row.filter((_, j) => j !== c));
+        det += ((c % 2 === 0 ? 1 : -1) * m[0][c] * matDet(sub));
+      }
+      return det;
+    }
+
+    function matTranspose(m) {
+      return m[0].map((_, j) => m.map(row => row[j]));
+    }
+
+    function openMatrixModal() {
+      modalTitle.textContent = "MATRIX MODE (MatA / MatB)";
+      modalList.innerHTML = `
+        <div style="margin-bottom:6px;color:#cfd4dc;">Edit MatA (rows separated by ; , cols by ,):</div>
+        <input id="matAInput" class="modal-input" value="${matrices.MatA.map(r => r.join(",")).join(";")}" />
+        <div style="margin-bottom:6px;color:#cfd4dc;">Edit MatB:</div>
+        <input id="matBInput" class="modal-input" value="${matrices.MatB.map(r => r.join(",")).join(";")}" />
+        <div class="modal-item" id="btnMatSave"><span>Save Matrices</span><strong>OK</strong></div>
+        <div class="modal-item" id="btnMatAdd"><span>MatA + MatB</span><strong>+</strong></div>
+        <div class="modal-item" id="btnMatSub"><span>MatA − MatB</span><strong>−</strong></div>
+        <div class="modal-item" id="btnMatMul"><span>MatA × MatB</span><strong>×</strong></div>
+        <div class="modal-item" id="btnDetA"><span>det(MatA)</span><strong>|A|</strong></div>
+        <div class="modal-item" id="btnTrnA"><span>Trn(MatA)</span><strong>Aᵀ</strong></div>
+      `;
+      modalBackdrop.style.display = "flex";
+
+      const saveMats = () => {
+        matrices.MatA = parseMatrixText(document.getElementById("matAInput").value);
+        matrices.MatB = parseMatrixText(document.getElementById("matBInput").value);
+      };
+
+      document.getElementById("btnMatSave").onclick = () => {
+        try {
+          saveMats();
+          closeModal();
+          resultEl.textContent = `A:${formatMatrix(matrices.MatA)}`;
+        } catch {
+          closeModal();
+          resultEl.textContent = "Math ERROR";
+        }
+      };
+
+      document.getElementById("btnMatAdd").onclick = () => {
+        try { saveMats(); closeModal(); expr = "MatA+MatB"; updateDisplay(); resultEl.textContent = formatMatrix(matAdd(matrices.MatA, matrices.MatB, 1)); }
+        catch { closeModal(); resultEl.textContent = "Math ERROR"; }
+      };
+
+      document.getElementById("btnMatSub").onclick = () => {
+        try { saveMats(); closeModal(); expr = "MatA-MatB"; updateDisplay(); resultEl.textContent = formatMatrix(matAdd(matrices.MatA, matrices.MatB, -1)); }
+        catch { closeModal(); resultEl.textContent = "Math ERROR"; }
+      };
+
+      document.getElementById("btnMatMul").onclick = () => {
+        try { saveMats(); closeModal(); expr = "MatA*MatB"; updateDisplay(); resultEl.textContent = formatMatrix(matMul(matrices.MatA, matrices.MatB)); }
+        catch { closeModal(); resultEl.textContent = "Math ERROR"; }
+      };
+
+      document.getElementById("btnDetA").onclick = () => {
+        try { saveMats(); closeModal(); const d = matDet(matrices.MatA); setResultValue(d); }
+        catch { closeModal(); resultEl.textContent = "Math ERROR"; }
+      };
+
+      document.getElementById("btnTrnA").onclick = () => {
+        try { saveMats(); closeModal(); expr = "Trn(MatA)"; updateDisplay(); resultEl.textContent = formatMatrix(matTranspose(matrices.MatA)); }
+        catch { closeModal(); resultEl.textContent = "Math ERROR"; }
+      };
+    }
+
+    function parseVectorText(text) {
+      const arr = text.split(",").map(v => {
+        const n = Number(v.trim());
+        if (Number.isNaN(n)) throw new Error("Math ERROR");
+        return n;
+      });
+      if (!arr.length) throw new Error("Math ERROR");
+      return arr;
+    }
+
+    function openVectorModal() {
+      modalTitle.textContent = "VECTOR MODE (VctA / VctB)";
+      modalList.innerHTML = `
+        <div style="margin-bottom:6px;color:#cfd4dc;">VctA components (comma separated):</div>
+        <input id="vctAInput" class="modal-input" value="${vectors.VctA.join(",")}" />
+        <div style="margin-bottom:6px;color:#cfd4dc;">VctB components (comma separated):</div>
+        <input id="vctBInput" class="modal-input" value="${vectors.VctB.join(",")}" />
+        <div class="modal-item" id="btnVctAdd"><span>VctA + VctB</span><strong>Vec</strong></div>
+        <div class="modal-item" id="btnVctDot"><span>Dot Product (A · B)</span><strong>·</strong></div>
+        <div class="modal-item" id="btnVctCross"><span>Cross Product (A × B) [3D]</span><strong>×</strong></div>
+        <div class="modal-item" id="btnVctNorm"><span>Norm |VctA|</span><strong>|A|</strong></div>
+      `;
+      modalBackdrop.style.display = "flex";
+
+      const readVecs = () => {
+        vectors.VctA = parseVectorText(document.getElementById("vctAInput").value);
+        vectors.VctB = parseVectorText(document.getElementById("vctBInput").value);
+      };
+
+      document.getElementById("btnVctAdd").onclick = () => {
+        try {
+          readVecs();
+          if (vectors.VctA.length !== vectors.VctB.length) throw new Error("Dimension ERROR");
+          const sum = vectors.VctA.map((v, i) => v + vectors.VctB[i]);
+          closeModal();
+          expr = "VctA+VctB";
+          updateDisplay();
+          resultEl.textContent = `(${sum.map(n => Number(n.toPrecision(6))).join(", ")})`;
+        } catch { closeModal(); resultEl.textContent = "Math ERROR"; }
+      };
+
+      document.getElementById("btnVctDot").onclick = () => {
+        try {
+          readVecs();
+          if (vectors.VctA.length !== vectors.VctB.length) throw new Error("Dimension ERROR");
+          const dot = vectors.VctA.reduce((acc, v, i) => acc + v * vectors.VctB[i], 0);
+          closeModal();
+          setResultValue(dot);
+        } catch { closeModal(); resultEl.textContent = "Math ERROR"; }
+      };
+
+      document.getElementById("btnVctCross").onclick = () => {
+        try {
+          readVecs();
+          if (vectors.VctA.length !== 3 || vectors.VctB.length !== 3) throw new Error("Dimension ERROR");
+          const [ax, ay, az] = vectors.VctA;
+          const [bx, by, bz] = vectors.VctB;
+          const cx = ay * bz - az * by;
+          const cy = az * bx - ax * bz;
+          const cz = ax * by - ay * bx;
+          closeModal();
+          expr = "VctA×VctB";
+          updateDisplay();
+          resultEl.textContent = `(${Number(cx.toPrecision(6))}, ${Number(cy.toPrecision(6))}, ${Number(cz.toPrecision(6))})`;
+        } catch { closeModal(); resultEl.textContent = "Math ERROR"; }
+      };
+
+      document.getElementById("btnVctNorm").onclick = () => {
+        try {
+          readVecs();
+          const norm = Math.hypot(...vectors.VctA);
+          closeModal();
+          setResultValue(norm);
+        } catch { closeModal(); resultEl.textContent = "Math ERROR"; }
+      };
+    }
+
+    // --- MULTI-VARIABLE STAT (MEAN & STD DEV) ---
+    function openStatModal() {
+      modalTitle.textContent = "STAT MODE (X & Y Stats)";
+      modalList.innerHTML = `
+        <div style="margin-bottom:6px;color:#cfd4dc;">X values (comma separated):</div>
+        <input id="statXInput" class="modal-input" value="${statData.x.join(",")}" />
+        <div style="margin-bottom:6px;color:#cfd4dc;">Y values (optional, comma separated):</div>
+        <input id="statYInput" class="modal-input" value="${statData.y.join(",")}" />
+        <div class="modal-item" id="btnCalcStat"><span>Calculate Mean, σn, sn-1, Corr</span><strong>RUN</strong></div>
+      `;
+      modalBackdrop.style.display = "flex";
+
+      document.getElementById("btnCalcStat").onclick = () => {
+        try {
+          const xs = statData.x = parseVectorText(document.getElementById("statXInput").value);
+          const rawY = document.getElementById("statYInput").value.trim();
+          const ys = statData.y = rawY ? parseVectorText(rawY) : [];
+
+          const n = xs.length;
+          const meanX = xs.reduce((a, b) => a + b, 0) / n;
+          const varPopX = xs.reduce((a, b) => a + (b - meanX) ** 2, 0) / n;
+          const sdPopX = Math.sqrt(varPopX);
+          const sdSampX = n > 1 ? Math.sqrt(xs.reduce((a, b) => a + (b - meanX) ** 2, 0) / (n - 1)) : 0;
+
+          let html = `
+            <table class="modal-table">
+              <tr><th>Metric</th><th>X Data</th><th>${ys.length ? "Y Data" : "—"}</th></tr>
+              <tr><td>Count (n)</td><td>${n}</td><td>${ys.length || "—"}</td></tr>
+              <tr><td>Mean (x̄)</td><td>${Number(meanX.toPrecision(6))}</td><td>${ys.length ? Number((ys.reduce((a,b)=>a+b,0)/ys.length).toPrecision(6)) : "—"}</td></tr>
+              <tr><td>Pop SD (σn)</td><td>${Number(sdPopX.toPrecision(6))}</td><td>${ys.length ? Number(Math.sqrt(ys.reduce((a,b,_,arr)=>{const m=arr.reduce((p,q)=>p+q,0)/arr.length;return a+(b-m)**2;},0)/ys.length).toPrecision(6)) : "—"}</td></tr>
+              <tr><td>Samp SD (sn-1)</td><td>${n > 1 ? Number(sdSampX.toPrecision(6)) : "N/A"}</td><td>${ys.length > 1 ? Number(Math.sqrt(ys.reduce((a,b,_,arr)=>{const m=arr.reduce((p,q)=>p+q,0)/arr.length;return a+(b-m)**2;},0)/(ys.length-1)).toPrecision(6)) : "N/A"}</td></tr>
+            </table>
+          `;
+
+          if (ys.length === n && n > 1) {
+            const meanY = ys.reduce((a, b) => a + b, 0) / n;
+            let num = 0, denX = 0, denY = 0;
+            for (let i = 0; i < n; i++) {
+              const dx = xs[i] - meanX;
+              const dy = ys[i] - meanY;
+              num += dx * dy;
+              denX += dx * dx;
+              denY += dy * dy;
+            }
+            const r = (denX * denY) > 0 ? num / Math.sqrt(denX * denY) : 0;
+            html += `<div style="margin-bottom:6px;color:#e5a93c;">Correlation (r): ${Number(r.toPrecision(6))}</div>`;
+          }
+
+          modalList.innerHTML = html;
+          lastAns = meanX;
+          resultEl.textContent = `x̄=${Number(meanX.toPrecision(6))} σx=${Number(sdPopX.toPrecision(6))}`;
+        } catch {
+          closeModal();
+          resultEl.textContent = "Math ERROR";
+        }
+      };
+    }
+
+    // --- TABLE FUNCTION GENERATOR ---
+    function openTableModal() {
+      modalTitle.textContent = "TABLE GENERATOR f(X)";
+      modalList.innerHTML = `
+        <div style="margin-bottom:6px;color:#cfd4dc;">Function f(X) (use X, e.g. X^2 + 2*X + 1):</div>
+        <input id="tblFnInput" class="modal-input" value="X^2 - 3*X + 2" />
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+          <div><div style="color:#cfd4dc;margin-bottom:2px;">Start</div><input id="tblStart" class="modal-input" value="0" /></div>
+          <div><div style="color:#cfd4dc;margin-bottom:2px;">End</div><input id="tblEnd" class="modal-input" value="5" /></div>
+          <div><div style="color:#cfd4dc;margin-bottom:2px;">Step</div><input id="tblStep" class="modal-input" value="1" /></div>
+        </div>
+        <div class="modal-item" id="btnGenTable"><span>Generate Table</span><strong>=</strong></div>
+      `;
+      modalBackdrop.style.display = "flex";
+
+      document.getElementById("btnGenTable").onclick = () => {
+        try {
+          let fnRaw = document.getElementById("tblFnInput").value.trim().replace(/\^/g, "**");
+          const start = Number(document.getElementById("tblStart").value);
+          const end = Number(document.getElementById("tblEnd").value);
+          const step = Number(document.getElementById("tblStep").value);
+
+          if (!fnRaw || Number.isNaN(start) || Number.isNaN(end) || Number.isNaN(step) || step <= 0) {
+            throw new Error("Math ERROR");
+          }
+
+          let rowsHTML = "";
+          let count = 0;
+          for (let x = start; x <= end + 1e-12 && count < 50; x += step, count++) {
+            const cleanX = Number(x.toFixed(8));
+            const fx = evaluateExpression(fnRaw, { ...vars, X: cleanX });
+            const fxStr = Number.isFinite(fx) ? Number(fx.toPrecision(6)) : "ERROR";
+            rowsHTML += `<tr><td>${cleanX}</td><td>${fxStr}</td></tr>`;
+          }
+
+          modalList.innerHTML = `
+            <div style="margin-bottom:6px;color:#cfd4dc;">f(X) = ${fnRaw.replace(/\*\*/g, "^")}</div>
+            <table class="modal-table">
+              <tr><th>X</th><th>f(X)</th></tr>
+              ${rowsHTML}
+            </table>
+          `;
+          expr = `TABLE(${fnRaw.replace(/\*\*/g, "^")})`;
+          updateDisplay();
+        } catch {
+          closeModal();
+          resultEl.textContent = "Syntax ERROR";
+        }
+      };
+    }
+
     function handleModeBtn() {
       if (isOff) return;
       if (isShift) {
@@ -871,7 +1214,11 @@
           { label: "3: Quadratic Eq (ax²+bx+c=0)", sub: "QUAD", eqType: "quad" },
           { label: "4: Linear Sys (a1x+b1y+c1=0)", sub: "SIMUL", eqType: "simul" },
           { label: "5: Base-N (DEC/HEX/BIN/OCT)", sub: "BASE", eqType: "base" },
-          { label: "6: Clear All Variables", sub: "Reset", clearMem: true }
+          { label: "6: STAT (Mean & Std Dev)", sub: "STAT", action: "stat" },
+          { label: "7: MATRIX (MatA / MatB)", sub: "MAT", action: "matrix" },
+          { label: "8: VECTOR (VctA / VctB)", sub: "VCT", action: "vector" },
+          { label: "9: TABLE f(X) Generator", sub: "TABLE", action: "table" },
+          { label: "10: Clear All Variables", sub: "Reset", clearMem: true }
         ], (it) => {
           if (it.toggleAngle) {
             const order = ["DEG", "RAD", "GRAD"];
@@ -898,6 +1245,10 @@
             updateDisplay();
             resultEl.textContent = "SHIFT+3 switches DEC/HEX/BIN/OCT";
           }
+          if (it.action === "stat") openStatModal();
+          if (it.action === "matrix") openMatrixModal();
+          if (it.action === "vector") openVectorModal();
+          if (it.action === "table") openTableModal();
           if (it.clearMem) {
             vars = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, X: 0, Y: 0, M: 0 };
             resultEl.textContent = "Mem Cleared";
@@ -1208,9 +1559,7 @@
             resultEl.textContent = "SHIFT+3 switches DEC/HEX/BIN/OCT";
           }
         } else if (digit === 1) {
-          expr = "STAT(";
-          updateDisplay();
-          resultEl.textContent = "Enter values with , (SHIFT+))";
+          openStatModal();
         } else if (digit === 2) {
           expr = "CMPLX(";
           updateDisplay();
@@ -1529,6 +1878,59 @@
       }
       resetMods();
     }
+
+    // --- KEYBOARD SUPPORT ---
+    document.addEventListener("keydown", (e) => {
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+
+      if (modalBackdrop.style.display === "flex") {
+        if (e.key === "Escape") closeModal();
+        return;
+      }
+
+      const k = e.key;
+      if (/^[0-9]$/.test(k)) {
+        e.preventDefault();
+        handleNumPad(Number(k), k);
+      } else if (k === ".") {
+        e.preventDefault();
+        handleDot();
+      } else if (k === "+") {
+        e.preventDefault();
+        handlePlusMinus("plus");
+      } else if (k === "-") {
+        e.preventDefault();
+        handlePlusMinus("minus");
+      } else if (k === "*") {
+        e.preventDefault();
+        handleMulDiv("mul");
+      } else if (k === "/") {
+        e.preventDefault();
+        handleMulDiv("div");
+      } else if (k === "(") {
+        e.preventDefault();
+        appendToken("(");
+      } else if (k === ")") {
+        e.preventDefault();
+        appendToken(")");
+      } else if (k === ",") {
+        e.preventDefault();
+        appendToken(",");
+      } else if (k === "^") {
+        e.preventDefault();
+        appendToken("**");
+      } else if (k === "Enter" || k === "=") {
+        e.preventDefault();
+        calculate();
+      } else if (k === "Backspace") {
+        e.preventDefault();
+        handleDel();
+      } else if (k === "Escape") {
+        e.preventDefault();
+        handleAc();
+      }
+    });
 
     updateDisplay();
   </script>
