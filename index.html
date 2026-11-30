@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>fx-991ES PLUS (2nd edition) - rantimadhu</title>
   <style>
     *,
@@ -479,7 +479,7 @@
         </div>
       </div>
 
-      <!-- Row 4: SHIFT + ) = , (Comma) -->
+      <!-- Row 4 -->
       <div class="key-group">
         <div class="top-mod-row">
           <span class="lbl-s">tan⁻¹ <span class="lbl-a">F</span></span>
@@ -601,7 +601,6 @@
     let baseViewCycle = 0;
     let activeFrac = null;
 
-    // Matrix, Vector, STAT & TABLE states
     let matrices = {
       MatA: [[1, 2], [3, 4]],
       MatB: [[2, 0], [1, 2]]
@@ -860,7 +859,7 @@
     }
 
     function formatSmartHTML(num, forceMixed = false) {
-      if (!isFinite(num)) return "Math ERROR";
+      if (typeof num !== "number" || !isFinite(num)) return "Math ERROR";
       if (displayAsFraction && !Number.isInteger(num)) {
         const p = getFractionParts(num);
         if (p.isInt) return p.text;
@@ -1145,8 +1144,8 @@
     function openTableModal() {
       modalTitle.textContent = "TABLE GENERATOR f(X)";
       modalList.innerHTML = `
-        <div style="margin-bottom:6px;color:#cfd4dc;">Function f(X) (use X, e.g. X^2 + 2*X + 1):</div>
-        <input id="tblFnInput" class="modal-input" value="X^2 - 3*X + 2" />
+        <div style="margin-bottom:6px;color:#cfd4dc;">Function f(X) (e.g. sin(X) + X^2, log(X), sqrt(X)):</div>
+        <input id="tblFnInput" class="modal-input" value="sin(X) + X^2" />
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
           <div><div style="color:#cfd4dc;margin-bottom:2px;">Start</div><input id="tblStart" class="modal-input" value="0" /></div>
           <div><div style="color:#cfd4dc;margin-bottom:2px;">End</div><input id="tblEnd" class="modal-input" value="5" /></div>
@@ -1158,7 +1157,7 @@
 
       document.getElementById("btnGenTable").onclick = () => {
         try {
-          let fnRaw = document.getElementById("tblFnInput").value.trim().replace(/\^/g, "**");
+          let fnRaw = document.getElementById("tblFnInput").value.trim();
           const start = Number(document.getElementById("tblStart").value);
           const end = Number(document.getElementById("tblEnd").value);
           const step = Number(document.getElementById("tblStep").value);
@@ -1177,13 +1176,13 @@
           }
 
           modalList.innerHTML = `
-            <div style="margin-bottom:6px;color:#cfd4dc;">f(X) = ${fnRaw.replace(/\*\*/g, "^")}</div>
+            <div style="margin-bottom:6px;color:#cfd4dc;">f(X) = ${fnRaw}</div>
             <table class="modal-table">
               <tr><th>X</th><th>f(X)</th></tr>
               ${rowsHTML}
             </table>
           `;
-          expr = `TABLE(${fnRaw.replace(/\*\*/g, "^")})`;
+          expr = `TABLE(${fnRaw})`;
           updateDisplay();
         } catch {
           closeModal();
@@ -1271,11 +1270,14 @@
       resetMods();
       try {
         if (kind === "x!") {
-          const v = expr ? evaluateExpression(expr) : lastRawNumeric;
-          setResultValue(factorial(v));
+          if (expr && !/[+\-*/^(,]$/.test(expr)) {
+            appendToken("!");
+          } else {
+            const v = expr ? evaluateExpression(expr) : lastRawNumeric;
+            setResultValue(factorial(v));
+          }
         } else if (kind === "logBase") {
-          expr += "logBase(";
-          updateDisplay();
+          appendToken("logBase(");
           resultEl.textContent = "Enter base,val (SHIFT+) = ,)";
         }
       } catch {
@@ -1305,19 +1307,15 @@
           resultEl.innerHTML = formatSmartHTML(res);
         } else if (idx === 1) {
           if (alphaActive) { appendToken(":"); return; }
-          expr += shiftActive ? "d/dx(" : "INT(";
-          updateDisplay();
+          appendToken(shiftActive ? "d/dx(" : "INT(");
           resultEl.textContent = shiftActive ? "Enter expr,x (SHIFT+) = ,)" : "Enter expr,a,b (SHIFT+) = ,)";
         } else if (idx === 2) {
-          const v = expr ? evaluateExpression(expr) : lastRawNumeric;
-          setResultValue(shiftActive ? Math.cbrt(v) : Math.sqrt(v));
+          appendToken(shiftActive ? "cbrt(" : "sqrt(");
         } else if (idx === 3) {
-          const v = expr ? evaluateExpression(expr) : lastRawNumeric;
-          setResultValue(shiftActive ? Math.pow(v, 3) : Math.pow(v, 2));
+          appendToken(shiftActive ? "**3" : "**2");
         } else if (idx === 4) {
           if (shiftActive) {
-            const v = expr ? evaluateExpression(expr) : lastRawNumeric;
-            setResultValue(Math.pow(10, v));
+            appendToken("10**");
           } else {
             appendToken("**");
           }
@@ -1355,14 +1353,10 @@
       resetMods();
       try {
         if (idx === 0) {
-          const v = expr ? evaluateExpression(expr) : lastRawNumeric;
-          setResultValue(shiftActive ? Math.exp(v) : Math.log10(v));
+          appendToken(shiftActive ? "Math.E**" : "log10(");
         } else if (idx === 1) {
           if (shiftActive) handleDel();
-          else {
-            const v = expr ? evaluateExpression(expr) : lastRawNumeric;
-            setResultValue(Math.log(v));
-          }
+          else appendToken("ln(");
         } else if (idx === 2) {
           appendToken("-");
         } else if (idx === 3) {
@@ -1374,18 +1368,10 @@
           const min = Math.floor(remMin);
           const sec = ((remMin - min) * 60).toFixed(2);
           resultEl.textContent = `${sign}${deg}°${min}'${sec}"`;
-        } else if (idx === 4 || idx === 5) {
-          const fn = idx === 4 ? "sin" : "cos";
-          const v = expr ? evaluateExpression(expr) : 0;
-          let res = 0;
-          if (shiftActive) {
-            res = fn === "sin" ? fromRadians(Math.asin(v)) : fromRadians(Math.acos(v));
-          } else {
-            const rad = toRadians(v);
-            res = fn === "sin" ? Math.sin(rad) : Math.cos(rad);
-          }
-          if (Math.abs(res) < 1e-12) res = 0;
-          setResultValue(res);
+        } else if (idx === 4) {
+          appendToken(shiftActive ? "asin(" : "sin(");
+        } else if (idx === 5) {
+          appendToken(shiftActive ? "acos(" : "cos(");
         }
       } catch {
         resultEl.textContent = "Math ERROR";
@@ -1414,10 +1400,7 @@
       resetMods();
       try {
         if (idx === 0) {
-          const v = expr ? evaluateExpression(expr) : 0;
-          let res = shiftActive ? fromRadians(Math.atan(v)) : Math.tan(toRadians(v));
-          if (Math.abs(res) < 1e-12) res = 0;
-          setResultValue(res);
+          appendToken(shiftActive ? "atan(" : "tan(");
         } else if (idx === 1) {
           if (shiftActive) {
             awaitingStoVar = true;
@@ -1430,9 +1413,12 @@
             })), (it) => appendToken(it.key));
           }
         } else if (idx === 2) {
-          const v = expr ? evaluateExpression(expr) : lastRawNumeric;
-          if (shiftActive) setResultValue(Math.abs(v));
-          else resultEl.textContent = v.toExponential(4);
+          if (shiftActive) {
+            appendToken("abs(");
+          } else {
+            const v = expr ? evaluateExpression(expr) : lastRawNumeric;
+            resultEl.textContent = v.toExponential(4);
+          }
         } else if (idx === 3) {
           appendToken("(");
         } else if (idx === 4) {
@@ -1672,8 +1658,13 @@
         updateDisplay();
         return;
       }
-      if (expr.endsWith("Math.PI")) expr = expr.slice(0, -7);
-      else if (expr.endsWith("Math.E")) expr = expr.slice(0, -6);
+      const multiTokens = [
+        "Math.PI", "Math.E", "logBase(", "log10(", "cbrt(", "sqrt(",
+        "asin(", "acos(", "atan(", "sin(", "cos(", "tan(", "abs(", "ln(",
+        "d/dx(", "INT(", "QUAD(", "SIMUL(", "CMPLX(", "Pol(", "Rec("
+      ];
+      const matched = multiTokens.find((tk) => expr.endsWith(tk));
+      if (matched) expr = expr.slice(0, -matched.length);
       else expr = expr.slice(0, -1);
       resetMods();
       updateDisplay();
@@ -1687,21 +1678,48 @@
       powerOn();
     }
 
+    function splitTopLevelArgs(rawBody) {
+      const trimmed = rawBody.trim().replace(/^\(|\)$/g, "");
+      const parts = [];
+      let depth = 0;
+      let start = 0;
+      for (let i = 0; i < trimmed.length; i++) {
+        const ch = trimmed[i];
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        else if (ch === "," && depth === 0) {
+          parts.push(trimmed.slice(start, i).trim());
+          start = i + 1;
+        }
+      }
+      const last = trimmed.slice(start).trim();
+      if (last) parts.push(last);
+      return parts;
+    }
+
     function parseNumsList(rawBody) {
-      return rawBody
-        .replace(/^\(|\)$/g, "")
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .map((s) => evaluateExpression(s));
+      return splitTopLevelArgs(rawBody).map((s) => evaluateExpression(s));
     }
 
     function parseFractionsAndVars(raw, customVars = vars) {
-      let s = raw;
+      let s = raw.replace(/\^/g, "**");
       s = s.replace(/MIX\(([^,()]+),([^,()]+),([^,()]+)\)/g, "(($1)+(($2)/($3)))");
       s = s.replace(/FRAC\(([^,()]+),([^,()]+)\)/g, "(($1)/($2))");
       s = s.replace(/(\d+(?:\.\d+)?|\([^()]+\))P(\d+(?:\.\d+)?|\([^()]+\))/g, "perm($1,$2)");
       s = s.replace(/(\d+(?:\.\d+)?|\([^()]+\))C(\d+(?:\.\d+)?|\([^()]+\))/g, "comb($1,$2)");
+      s = s.replace(/(\d+(?:\.\d+)?|\([^()]+\))!/g, "fact($1)");
+      s = s.replace(/\blog\(/g, "log10(");
+      s = s.replace(/\bsqrt\(/g, "fnSqrt(");
+      s = s.replace(/\bcbrt\(/g, "fnCbrt(");
+      s = s.replace(/\babs\(/g, "fnAbs(");
+      s = s.replace(/\bln\(/g, "fnLn(");
+      s = s.replace(/\basin\(/g, "fnAsin(");
+      s = s.replace(/\bacos\(/g, "fnAcos(");
+      s = s.replace(/\batan\(/g, "fnAtan(");
+      s = s.replace(/\bsin\(/g, "fnSin(");
+      s = s.replace(/\bcos\(/g, "fnCos(");
+      s = s.replace(/\btan\(/g, "fnTan(");
+      s = s.replace(/\blogBase\(/g, "fnLogBase(");
       s = s.replace(/(\d)([A-FMXY(])/g, "$1*$2");
       s = s.replace(/(\))([0-9A-FMXY(])/g, "$1*$2");
       s = s.replace(/\b([A-FMXY])\b/g, (_, v) => `(${customVars[v] ?? 0})`);
@@ -1710,13 +1728,57 @@
 
     function evaluateExpression(raw, customVars = vars) {
       const prepared = parseFractionsAndVars(raw, customVars);
-      const check = prepared.replace(/Math\.PI|Math\.E|perm|comb/g, "1");
-      if (!/^[0-9+\-*/().,^\s*e]+$/i.test(check)) {
+      const allowedNames = [
+        "Math\\.PI", "Math\\.E", "perm", "comb", "fact", "log10",
+        "fnSqrt", "fnCbrt", "fnAbs", "fnLn",
+        "fnSin", "fnCos", "fnTan", "fnAsin", "fnAcos", "fnAtan", "fnLogBase"
+      ].join("|");
+      const check = prepared
+        .replace(/\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b/gi, "1")
+        .replace(new RegExp(`\\b(?:${allowedNames})\\b`, "g"), "1");
+      if (!/^[0-9+\-*/().,\s]+$/.test(check)) {
         throw new Error("Syntax ERROR");
       }
-      const perm = (n, r) => factorial(n) / factorial(n - r);
-      const comb = (n, r) => factorial(n) / (factorial(r) * factorial(n - r));
-      return Function("perm", "comb", `"use strict"; return (${prepared});`)(perm, comb);
+
+      const helpers = {
+        perm: (n, r) => factorial(n) / factorial(n - r),
+        comb: (n, r) => factorial(n) / (factorial(r) * factorial(n - r)),
+        fact: (n) => factorial(n),
+        log10: (v) => Math.log10(v),
+        fnSqrt: (v) => Math.sqrt(v),
+        fnCbrt: (v) => Math.cbrt(v),
+        fnAbs: (v) => Math.abs(v),
+        fnLn: (v) => Math.log(v),
+        fnSin: (v) => {
+          const out = Math.sin(toRadians(v));
+          return Math.abs(out) < 1e-12 ? 0 : out;
+        },
+        fnCos: (v) => {
+          const out = Math.cos(toRadians(v));
+          return Math.abs(out) < 1e-12 ? 0 : out;
+        },
+        fnTan: (v) => {
+          const out = Math.tan(toRadians(v));
+          return Math.abs(out) < 1e-12 ? 0 : out;
+        },
+        fnAsin: (v) => {
+          const out = fromRadians(Math.asin(v));
+          return Math.abs(out) < 1e-12 ? 0 : out;
+        },
+        fnAcos: (v) => {
+          const out = fromRadians(Math.acos(v));
+          return Math.abs(out) < 1e-12 ? 0 : out;
+        },
+        fnAtan: (v) => {
+          const out = fromRadians(Math.atan(v));
+          return Math.abs(out) < 1e-12 ? 0 : out;
+        },
+        fnLogBase: (base, val) => Math.log(val) / Math.log(base)
+      };
+
+      const keys = Object.keys(helpers);
+      const values = keys.map((k) => helpers[k]);
+      return Function(...keys, `"use strict"; return (${prepared});`)(...values);
     }
 
     function setResultValue(val) {
@@ -1811,7 +1873,8 @@
         }
 
         if (expr.startsWith("d/dx(")) {
-          const parts = expr.slice(5).replace(/\)$/, "").split(",");
+          const parts = splitTopLevelArgs(expr.slice(5));
+          if (parts.length < 2) { resultEl.textContent = "Syntax ERROR"; resetMods(); return; }
           const fnStr = parts[0];
           const atX = evaluateExpression(parts[1]);
           const h = 1e-6;
@@ -1821,7 +1884,8 @@
         }
 
         if (expr.startsWith("INT(")) {
-          const parts = expr.slice(4).replace(/\)$/, "").split(",");
+          const parts = splitTopLevelArgs(expr.slice(4));
+          if (parts.length < 3) { resultEl.textContent = "Syntax ERROR"; resetMods(); return; }
           const fnStr = parts[0];
           const a = evaluateExpression(parts[1]);
           const b = evaluateExpression(parts[2]);
