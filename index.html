@@ -585,6 +585,8 @@
   <script>
     let isOff = false;
     let expr = "";
+    let exprHasAnsPrefix = false;
+    let justCalculated = false;
     let lastAns = 0;
     let lastRawNumeric = 0;
     let lastResultMode = "improper";
@@ -659,6 +661,15 @@
       fmtEl.textContent = displayAsFraction ? "Math" : "Dec";
     }
 
+    function autoCloseParens(str) {
+      let openCount = 0;
+      for (const ch of str) {
+        if (ch === "(") openCount++;
+        else if (ch === ")" && openCount > 0) openCount--;
+      }
+      return openCount > 0 ? str + ")".repeat(openCount) : str;
+    }
+
     function renderFracHTML(whole, num, den, activeStage = null) {
       const wHTML = whole !== null
         ? `<span>${whole || `<span class="box-empty ${activeStage === "whole" ? "box-active" : ""}"></span>`}</span>`
@@ -671,8 +682,20 @@
       return `<span class="v-frac">${nHTML}${dHTML}</span>`;
     }
 
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
     function formatExprToHTML(raw) {
-      let html = raw
+      let working = raw;
+      let prefixLabel = "";
+      const ansToken = String(lastAns);
+      if (exprHasAnsPrefix && ansToken && working.startsWith(ansToken)) {
+        prefixLabel = "Ans";
+        working = working.slice(ansToken.length);
+      }
+
+      let html = working
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -680,7 +703,14 @@
         .replace(/\*/g, "×")
         .replace(/\//g, "÷")
         .replace(/Math\.PI/g, "π")
-        .replace(/Math\.E/g, "e");
+        .replace(/Math\.E/g, "e")
+        .replace(/\blog10\(/g, "log(")
+        .replace(/\bsqrt\(/g, "√(")
+        .replace(/\bcbrt\(/g, "∛(")
+        .replace(/\basin\(/g, "sin⁻¹(")
+        .replace(/\bacos\(/g, "cos⁻¹(")
+        .replace(/\batan\(/g, "tan⁻¹(")
+        .replace(/\babs\(/g, "Abs(");
 
       html = html.replace(/MIX\(([^,()]+),([^,()]+),([^,()]+)\)/g, (_, w, n, d) =>
         renderFracHTML(w, n, d, null)
@@ -695,7 +725,7 @@
           ? renderFracHTML(activeFrac.whole, activeFrac.num, activeFrac.den, activeFrac.stage)
           : renderFracHTML(null, activeFrac.num, activeFrac.den, activeFrac.stage);
       }
-      return html;
+      return prefixLabel + html;
     }
 
     function updateDisplay() {
@@ -722,6 +752,8 @@
       isOff = false;
       calcBody.classList.remove("powered-off");
       expr = "";
+      exprHasAnsPrefix = false;
+      justCalculated = false;
       activeFrac = null;
       lastBaseDecimalValue = null;
       baseViewCycle = 0;
@@ -758,9 +790,10 @@
     function insertVariable(varName) {
       if (awaitingStoVar) {
         commitActiveFraction();
-        const val = expr ? evaluateExpression(expr) : lastRawNumeric;
+        const val = expr ? evaluateExpression(autoCloseParens(expr)) : lastRawNumeric;
         vars[varName] = val;
         resultEl.innerHTML = `${varName} = ${formatSmartHTML(val)}`;
+        justCalculated = true;
         resetMods();
         return;
       }
@@ -773,10 +806,26 @@
       appendToken(varName);
     }
 
-    function appendToken(t) {
+    function appendToken(t, options = {}) {
       if (isOff) return;
+      const { isPrefixFunc = false, isPostfixOp = false, continueFromAns = false } = options;
+
+      if (justCalculated) {
+        if (continueFromAns) {
+          expr = `(${String(lastAns)})${t}`;
+          exprHasAnsPrefix = false;
+        } else if (isPostfixOp) {
+          expr = `(${String(lastRawNumeric)})${t}`;
+          exprHasAnsPrefix = false;
+        } else if (!expr.startsWith("BASE[")) {
+          expr = "";
+          exprHasAnsPrefix = false;
+        }
+        justCalculated = false;
+      }
+
       if (activeFrac) {
-        if (/^[+\-*/^),]$/.test(t) || t === "**") {
+        if (/^[+\-*/^),]$/.test(t) || t === "**" || isPostfixOp) {
           commitActiveFraction();
           expr += t;
         } else {
@@ -786,7 +835,12 @@
         updateDisplay();
         return;
       }
-      expr += t;
+
+      if (isPrefixFunc && expr && /[0-9)A-FMXY!]$/.test(expr)) {
+        expr += "*" + t;
+      } else {
+        expr += t;
+      }
       resetMods();
       updateDisplay();
     }
@@ -795,6 +849,12 @@
       if (isOff) return;
       const shiftActive = isShift;
       resetMods();
+
+      if (justCalculated) {
+        expr = "";
+        exprHasAnsPrefix = false;
+        justCalculated = false;
+      }
 
       if (activeFrac) {
         if (activeFrac.type === "mixed") {
@@ -1226,18 +1286,21 @@
           }
           if (it.eqType === "quad") {
             activeFrac = null;
+            justCalculated = false;
             expr = "QUAD(";
             updateDisplay();
             resultEl.textContent = "Enter a,b,c (SHIFT+) = ,)";
           }
           if (it.eqType === "simul") {
             activeFrac = null;
+            justCalculated = false;
             expr = "SIMUL(";
             updateDisplay();
             resultEl.textContent = "Enter a1,b1,c1,a2,b2,c2 (SHIFT+) = ,)";
           }
           if (it.eqType === "base") {
             activeFrac = null;
+            justCalculated = false;
             inputBaseIndex = 0;
             baseViewCycle = 0;
             expr = `BASE[${BASE_MODES[inputBaseIndex]}]:`;
@@ -1268,20 +1331,11 @@
       if (isOff) return;
       commitActiveFraction();
       resetMods();
-      try {
-        if (kind === "x!") {
-          if (expr && !/[+\-*/^(,]$/.test(expr)) {
-            appendToken("!");
-          } else {
-            const v = expr ? evaluateExpression(expr) : lastRawNumeric;
-            setResultValue(factorial(v));
-          }
-        } else if (kind === "logBase") {
-          appendToken("logBase(");
-          resultEl.textContent = "Enter base,val (SHIFT+) = ,)";
-        }
-      } catch {
-        resultEl.textContent = "Math ERROR";
+      if (kind === "x!") {
+        appendToken("!", { isPostfixOp: true });
+      } else if (kind === "logBase") {
+        appendToken("logBase(", { isPrefixFunc: true });
+        resultEl.textContent = "Enter base,val (SHIFT+) = ,)";
       }
     }
 
@@ -1295,29 +1349,34 @@
         if (idx === 0) {
           if (alphaActive) { appendToken("="); return; }
           if (shiftActive) {
+            justCalculated = false;
             expr = "QUAD(";
             updateDisplay();
             resultEl.textContent = "Enter a,b,c (SHIFT+) = ,)";
             return;
           }
           if (!expr) return;
-          const res = evaluateExpression(expr, vars);
+          const closedExpr = autoCloseParens(expr);
+          expr = closedExpr;
+          updateDisplay();
+          const res = evaluateExpression(closedExpr, vars);
           lastAns = res;
           lastRawNumeric = res;
+          justCalculated = true;
           resultEl.innerHTML = formatSmartHTML(res);
         } else if (idx === 1) {
           if (alphaActive) { appendToken(":"); return; }
-          appendToken(shiftActive ? "d/dx(" : "INT(");
+          appendToken(shiftActive ? "d/dx(" : "INT(", { isPrefixFunc: true });
           resultEl.textContent = shiftActive ? "Enter expr,x (SHIFT+) = ,)" : "Enter expr,a,b (SHIFT+) = ,)";
         } else if (idx === 2) {
-          appendToken(shiftActive ? "cbrt(" : "sqrt(");
+          appendToken(shiftActive ? "cbrt(" : "sqrt(", { isPrefixFunc: true });
         } else if (idx === 3) {
-          appendToken(shiftActive ? "**3" : "**2");
+          appendToken(shiftActive ? "**3" : "**2", { isPostfixOp: true });
         } else if (idx === 4) {
           if (shiftActive) {
-            appendToken("10**");
+            appendToken("10**(", { isPrefixFunc: true });
           } else {
-            appendToken("**");
+            appendToken("**", { isPostfixOp: true, continueFromAns: true });
           }
         }
       } catch {
@@ -1353,14 +1412,14 @@
       resetMods();
       try {
         if (idx === 0) {
-          appendToken(shiftActive ? "Math.E**" : "log10(");
+          appendToken(shiftActive ? "Math.E**(" : "log10(", { isPrefixFunc: true });
         } else if (idx === 1) {
           if (shiftActive) handleDel();
-          else appendToken("ln(");
+          else appendToken("ln(", { isPrefixFunc: true });
         } else if (idx === 2) {
           appendToken("-");
         } else if (idx === 3) {
-          const v = expr ? evaluateExpression(expr) : lastRawNumeric;
+          const v = expr ? evaluateExpression(autoCloseParens(expr)) : lastRawNumeric;
           const sign = v < 0 ? "-" : "";
           const absV = Math.abs(v);
           const deg = Math.floor(absV);
@@ -1368,10 +1427,11 @@
           const min = Math.floor(remMin);
           const sec = ((remMin - min) * 60).toFixed(2);
           resultEl.textContent = `${sign}${deg}°${min}'${sec}"`;
+          justCalculated = true;
         } else if (idx === 4) {
-          appendToken(shiftActive ? "asin(" : "sin(");
+          appendToken(shiftActive ? "asin(" : "sin(", { isPrefixFunc: true });
         } else if (idx === 5) {
-          appendToken(shiftActive ? "acos(" : "cos(");
+          appendToken(shiftActive ? "acos(" : "cos(", { isPrefixFunc: true });
         }
       } catch {
         resultEl.textContent = "Math ERROR";
@@ -1400,7 +1460,7 @@
       resetMods();
       try {
         if (idx === 0) {
-          appendToken(shiftActive ? "atan(" : "tan(");
+          appendToken(shiftActive ? "atan(" : "tan(", { isPrefixFunc: true });
         } else if (idx === 1) {
           if (shiftActive) {
             awaitingStoVar = true;
@@ -1414,10 +1474,11 @@
           }
         } else if (idx === 2) {
           if (shiftActive) {
-            appendToken("abs(");
+            appendToken("abs(", { isPrefixFunc: true });
           } else {
-            const v = expr ? evaluateExpression(expr) : lastRawNumeric;
+            const v = expr ? evaluateExpression(autoCloseParens(expr)) : lastRawNumeric;
             resultEl.textContent = v.toExponential(4);
+            justCalculated = true;
           }
         } else if (idx === 3) {
           appendToken("(");
@@ -1425,11 +1486,12 @@
           appendToken(")");
         } else if (idx === 5) {
           if (shiftActive) {
-            const v = expr ? evaluateExpression(expr) : lastRawNumeric;
+            const v = expr ? evaluateExpression(autoCloseParens(expr)) : lastRawNumeric;
             vars.M -= v;
             resultEl.innerHTML = `M = ${formatSmartHTML(vars.M)}`;
+            justCalculated = true;
           } else {
-            const v = expr ? evaluateExpression(expr) : lastRawNumeric;
+            const v = expr ? evaluateExpression(autoCloseParens(expr)) : lastRawNumeric;
             lastRawNumeric = v;
             const p = getFractionParts(v);
             if (p.isInt || p.den > 5000) {
@@ -1500,7 +1562,7 @@
             label: c.name, sub: String(c.val), val: c.val
           })), (it) => appendToken(String(it.val)));
         } else if (digit === 8) {
-          const v = expr ? evaluateExpression(expr) : lastRawNumeric;
+          const v = expr ? evaluateExpression(autoCloseParens(expr)) : lastRawNumeric;
           openModal("CONV", CONVERSIONS.map((c) => ({
             label: c.name, sub: Number((v * c.factor).toPrecision(7)), val: v * c.factor
           })), (it) => setResultValue(it.val));
@@ -1514,10 +1576,12 @@
             powerOn();
           });
         } else if (digit === 4) {
+          justCalculated = false;
           expr = "QUAD(";
           updateDisplay();
           resultEl.textContent = "Enter a,b,c (SHIFT+) = ,)";
         } else if (digit === 5) {
+          justCalculated = false;
           expr = "SIMUL(";
           updateDisplay();
           resultEl.textContent = "Enter a1,b1,c1,a2,b2,c2 (SHIFT+) = ,)";
@@ -1538,6 +1602,7 @@
             baseViewCycle = (baseViewCycle + 1) % 5;
             renderBaseOutput(lastBaseDecimalValue);
           } else {
+            justCalculated = false;
             inputBaseIndex = 0;
             baseViewCycle = 0;
             expr = `BASE[${BASE_MODES[inputBaseIndex]}]:`;
@@ -1547,6 +1612,7 @@
         } else if (digit === 1) {
           openStatModal();
         } else if (digit === 2) {
+          justCalculated = false;
           expr = "CMPLX(";
           updateDisplay();
           resultEl.textContent = "Enter a,b (SHIFT+) = ,)";
@@ -1571,11 +1637,10 @@
       commitActiveFraction();
       if (isShift) {
         resetMods();
-        expr += type === "mul" ? "P" : "C";
-        updateDisplay();
+        appendToken(type === "mul" ? "P" : "C", { isPostfixOp: true });
         return;
       }
-      appendToken(type === "mul" ? "*" : "/");
+      appendToken(type === "mul" ? "*" : "/", { continueFromAns: true });
     }
 
     function handlePlusMinus(type) {
@@ -1583,12 +1648,11 @@
       commitActiveFraction();
       if (isShift) {
         resetMods();
-        expr += type === "plus" ? "Pol(" : "Rec(";
-        updateDisplay();
+        appendToken(type === "plus" ? "Pol(" : "Rec(", { isPrefixFunc: true });
         resultEl.textContent = type === "plus" ? "Enter x,y (SHIFT+) = ,)" : "Enter r,θ (SHIFT+) = ,)";
         return;
       }
-      appendToken(type === "plus" ? "+" : "-");
+      appendToken(type === "plus" ? "+" : "-", { continueFromAns: true });
     }
 
     function handleZero() {
@@ -1596,7 +1660,7 @@
       if (isShift) {
         commitActiveFraction();
         resetMods();
-        const v = expr ? evaluateExpression(expr) : lastRawNumeric;
+        const v = expr ? evaluateExpression(autoCloseParens(expr)) : lastRawNumeric;
         setResultValue(Math.round(v));
         return;
       }
@@ -1618,11 +1682,11 @@
       if (isOff) return;
       if (isShift) {
         resetMods();
-        appendToken("Math.PI");
+        appendToken("Math.PI", { isPrefixFunc: true });
         return;
       }
       commitActiveFraction();
-      appendToken("*10**");
+      appendToken("*10**", { continueFromAns: true });
     }
 
     function handleAns() {
@@ -1634,11 +1698,20 @@
         updateStatus();
         return;
       }
+      if (justCalculated) {
+        expr = "";
+        exprHasAnsPrefix = false;
+        justCalculated = false;
+      }
+      if (!expr) {
+        exprHasAnsPrefix = true;
+      }
       appendToken(String(lastAns));
     }
 
     function handleDel() {
       if (isOff) return;
+      justCalculated = false;
       if (isShift) {
         resetMods();
         resultEl.textContent = "INS";
@@ -1659,13 +1732,14 @@
         return;
       }
       const multiTokens = [
-        "Math.PI", "Math.E", "logBase(", "log10(", "cbrt(", "sqrt(",
+        "Math.E**(", "10**(", "Math.PI", "Math.E", "logBase(", "log10(", "cbrt(", "sqrt(",
         "asin(", "acos(", "atan(", "sin(", "cos(", "tan(", "abs(", "ln(",
         "d/dx(", "INT(", "QUAD(", "SIMUL(", "CMPLX(", "Pol(", "Rec("
       ];
       const matched = multiTokens.find((tk) => expr.endsWith(tk));
       if (matched) expr = expr.slice(0, -matched.length);
       else expr = expr.slice(0, -1);
+      if (!expr) exprHasAnsPrefix = false;
       resetMods();
       updateDisplay();
     }
@@ -1727,7 +1801,8 @@
     }
 
     function evaluateExpression(raw, customVars = vars) {
-      const prepared = parseFractionsAndVars(raw, customVars);
+      const closedRaw = autoCloseParens(raw);
+      const prepared = parseFractionsAndVars(closedRaw, customVars);
       const allowedNames = [
         "Math\\.PI", "Math\\.E", "perm", "comb", "fact", "log10",
         "fnSqrt", "fnCbrt", "fnAbs", "fnLn",
@@ -1785,7 +1860,7 @@
       lastAns = val;
       lastRawNumeric = val;
       lastResultMode = "improper";
-      expr = String(val);
+      justCalculated = true;
       resultEl.innerHTML = formatSmartHTML(val);
       updateDisplay();
     }
@@ -1793,8 +1868,11 @@
     function calculate() {
       if (isOff) return;
       commitActiveFraction();
-      updateDisplay();
       if (!expr) return;
+      if (!expr.startsWith("BASE[")) {
+        expr = autoCloseParens(expr);
+      }
+      updateDisplay();
       try {
         const baseMatch = expr.match(/^BASE\[(DEC|HEX|BIN|OCT)\]:(.*)$/);
         if (baseMatch) {
@@ -1822,6 +1900,8 @@
             const x = -c / b;
             vars.X = x;
             lastAns = x;
+            lastRawNumeric = x;
+            justCalculated = true;
             resultEl.innerHTML = `X = ${formatSmartHTML(x)}`;
             resetMods();
             return;
@@ -1833,10 +1913,13 @@
             vars.X = x1;
             vars.Y = x2;
             lastAns = x1;
+            lastRawNumeric = x1;
+            justCalculated = true;
             resultEl.innerHTML = `X1=${formatSmartHTML(x1)}, X2=${formatSmartHTML(x2)}`;
           } else {
             const realPart = Number((-b / (2 * a)).toPrecision(6));
             const imagPart = Number((Math.sqrt(-disc) / (2 * a)).toPrecision(6));
+            justCalculated = true;
             resultEl.textContent = `X=${realPart}±${imagPart}i`;
           }
           resetMods();
@@ -1861,6 +1944,8 @@
           vars.X = x;
           vars.Y = y;
           lastAns = x;
+          lastRawNumeric = x;
+          justCalculated = true;
           resultEl.innerHTML = `X=${formatSmartHTML(x)}, Y=${formatSmartHTML(y)}`;
           resetMods();
           return;
@@ -1869,6 +1954,7 @@
         if (expr.startsWith("logBase(")) {
           const [base, val] = parseNumsList(expr.slice(8));
           setResultValue(Math.log(val) / Math.log(base));
+          resetMods();
           return;
         }
 
@@ -1880,6 +1966,7 @@
           const h = 1e-6;
           const res = (evaluateExpression(fnStr, { ...vars, X: atX + h }) - evaluateExpression(fnStr, { ...vars, X: atX - h })) / (2 * h);
           setResultValue(res);
+          resetMods();
           return;
         }
 
@@ -1894,6 +1981,7 @@
           let sum = 0.5 * (evaluateExpression(fnStr, { ...vars, X: a }) + evaluateExpression(fnStr, { ...vars, X: b }));
           for (let i = 1; i < n; i++) sum += evaluateExpression(fnStr, { ...vars, X: a + i * h });
           setResultValue(sum * h);
+          resetMods();
           return;
         }
 
@@ -1901,12 +1989,14 @@
           const nums = parseNumsList(expr.slice(5));
           if (!nums.length) { resultEl.textContent = "Math ERROR"; return; }
           setResultValue(nums.reduce((a, b) => a + b, 0) / nums.length);
+          resetMods();
           return;
         }
 
         if (expr.startsWith("CMPLX(")) {
           const [a, b] = parseNumsList(expr.slice(6));
           setResultValue(Math.hypot(a, b));
+          resetMods();
           return;
         }
 
@@ -1915,6 +2005,8 @@
           const r = Math.hypot(x, y);
           const th = fromRadians(Math.atan2(y, x));
           lastAns = r;
+          lastRawNumeric = r;
+          justCalculated = true;
           resultEl.textContent = `r=${Number(r.toPrecision(6))}, θ=${Number(th.toPrecision(6))}`;
           resetMods();
           return;
@@ -1926,6 +2018,8 @@
           const x = r * Math.cos(rad);
           const y = r * Math.sin(rad);
           lastAns = x;
+          lastRawNumeric = x;
+          justCalculated = true;
           resultEl.textContent = `X=${Number(x.toPrecision(6))}, Y=${Number(y.toPrecision(6))}`;
           resetMods();
           return;
@@ -1934,6 +2028,7 @@
         const res = evaluateExpression(expr);
         lastAns = res;
         lastRawNumeric = res;
+        justCalculated = true;
         const hasMixedInput = /MIX\(/.test(expr);
         lastResultMode = hasMixedInput ? "mixed" : "improper";
         resultEl.innerHTML = formatSmartHTML(res, hasMixedInput);
@@ -1983,7 +2078,7 @@
         appendToken(",");
       } else if (k === "^") {
         e.preventDefault();
-        appendToken("**");
+        appendToken("**", { isPostfixOp: true, continueFromAns: true });
       } else if (k === "Enter" || k === "=") {
         e.preventDefault();
         calculate();
